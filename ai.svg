@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 452" role="img" aria-label="科学涌现">
+  <g fill="none" stroke-linecap="round" transform="translate(31.00 59.00)">
+    <path d="M34.96 298.31 A189.3 189.3 0 1 1 360.26 291.22" stroke="#8276DB" stroke-width="11.4"/>
+    <circle cx="360.26" cy="291.22" r="11.4" fill="#8276DB" stroke="none"/>
+    <path d="M309.55 256.11 A128 128 0 1 1 194.38 70.00" stroke="#368ADD" stroke-width="11.4"/>
+    <circle cx="194.38" cy="70.00" r="11.4" fill="#368ADD" stroke="none"/>
+    <path d="M189.70 131.75 A66.5 66.5 0 1 1 138.62 232.45" stroke="#1D9F75" stroke-width="11.4"/>
+    <circle cx="138.62" cy="232.45" r="11.4" fill="#1D9F75" stroke="none"/>
+    <circle cx="195.5" cy="198" r="22" fill="#09457C" stroke="none"/>
+  </g>
+</svg>
