@@ -114,3 +114,79 @@ if('IntersectionObserver' in window){
 }
 all('a[href^="https:"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
 
+;(() => {
+ const enabled = matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)')
+ const canvas = document.createElement('canvas')
+ canvas.setAttribute('aria-hidden','true')
+ canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999'
+ const ctx = canvas.getContext('2d')
+ if(!ctx) return
+ let frame=0, last=0, drag=false, target, previous
+ const tail=[]
+ function reset(){
+  cancelAnimationFrame(frame)
+  frame=0
+  tail.length=0
+  if(arguments.length) target=null
+  canvas.remove()
+ }
+ function draw(now){
+  const dt=Math.min(32,Math.max(1,now-last))
+  last=now
+  const follow=1-Math.exp(-dt/16)
+  const head=tail[0]
+  head.x=target.x
+  head.y=target.y
+  ctx.clearRect(0,0,innerWidth,innerHeight)
+  ctx.lineCap='round'
+  let length=0
+  for(let i=1;i<tail.length;i++){
+   const p=tail[i], prev=tail[i-1]
+   p.x+=(prev.x-p.x)*follow
+   p.y+=(prev.y-p.y)*follow
+   length+=Math.hypot(prev.x-p.x,prev.y-p.y)
+  }
+  if(length<0.6){reset();return}
+  const fade=Math.min(1,length/55)
+  const size=drag?1.45:1
+  for(const [width,alpha,color] of [[13,.08,'#9262ff'],[6,.28,'#9463ff'],[2.6,.9,'#7846ee'],[1,.86,'#f2eaff']]){
+   ctx.strokeStyle=color
+   for(let i=tail.length-1;i>0;i--){
+    const t=1-i/tail.length
+    ctx.globalAlpha=fade*alpha*t
+    ctx.lineWidth=width*size*t
+    ctx.beginPath()
+    ctx.moveTo(tail[i].x,tail[i].y)
+    ctx.lineTo(tail[i-1].x,tail[i-1].y)
+    ctx.stroke()
+   }
+  }
+  const glow=ctx.createRadialGradient(head.x,head.y,0,head.x,head.y,12*size)
+  glow.addColorStop(0,'white')
+  glow.addColorStop(.26,'#895aff')
+  glow.addColorStop(1,'#ae87ff00')
+  ctx.fillStyle=glow
+  ctx.globalAlpha=fade
+  ctx.fillRect(head.x-18,head.y-18,36,36)
+  frame=requestAnimationFrame(draw)
+ }
+ window.addEventListener('pointermove',e=>{
+  if(!enabled.matches || e.pointerType!=='mouse') return
+  previous=target
+  target={x:e.clientX,y:e.clientY,time:e.timeStamp}
+  drag=!!(e.buttons&1)
+  if(frame || !previous || e.timeStamp-previous.time>100) return
+  const ratio=Math.min(devicePixelRatio,2)
+  canvas.width=innerWidth*ratio
+  canvas.height=innerHeight*ratio
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  document.body.append(canvas)
+  for(let i=0;i<22;i++) tail.push({...previous})
+  last=performance.now()
+  frame=requestAnimationFrame(draw)
+ },{passive:true})
+ enabled.addEventListener('change',reset)
+ window.addEventListener('resize',reset)
+ window.addEventListener('blur',reset)
+ document.addEventListener('visibilitychange',reset)
+})()
