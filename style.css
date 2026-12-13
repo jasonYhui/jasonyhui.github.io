@@ -30,6 +30,11 @@ ul{padding-left:19px;font-size:14px;color:#60556d;line-height:1.9}
 li::marker{color:#a064da}
 .actions{gap:24px;flex-wrap:wrap;margin-top:22px;font:600 15px/1.6 -apple-system,sans-serif}
 .actions a{gap:7px}
+.copy-email{display:inline-flex;align-items:center;gap:6px;cursor:copy}
+#email-address{user-select:all;-webkit-user-select:all}
+.copy-email:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+#copy-status{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#392052;color:white;box-shadow:0 5px 20px #32134929;font-size:15px;padding:9px 18px;border-radius:12px;pointer-events:none;white-space:nowrap}
+#copy-status:empty{opacity:0}
 section{padding:48px 0 54px;border-top:1px solid var(--line)}
 h2{font-size:30px;letter-spacing:-.035em;gap:15px;margin-bottom:30px}
 h2 small{font:500 18px Arial;color:#746784;letter-spacing:-.02em}

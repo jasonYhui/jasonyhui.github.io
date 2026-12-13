@@ -38,6 +38,28 @@ menu.onclick=()=>toggle(!nav.classList.contains('open'))
 nav.onclick=()=>toggle(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
 const dialog=document.querySelector('dialog')
+const address=document.querySelector('#email-address')
+const copyLabel=document.querySelector('#copy-status')
+let copyTimer
+async function copyEmail(){
+ clearTimeout(copyTimer)
+ let copied=false
+ try{
+  await navigator.clipboard.writeText(address.textContent)
+  copied=true
+ }catch{
+  const range=document.createRange()
+  range.selectNodeContents(address)
+  const selection=window.getSelection()
+  selection.removeAllRanges()
+  selection.addRange(range)
+  try{copied=document.execCommand('copy')}catch{}
+  if(copied)selection.removeAllRanges()
+ }
+ copyLabel.textContent=copied?'邮箱地址已复制':'请手动复制 '+address.textContent
+ copyTimer=setTimeout(()=>{copyLabel.textContent=''},copied?2400:5000)
+}
+all('.copy-email').forEach(button=>button.onclick=copyEmail)
 all('.qr').forEach(b=>b.onclick=()=>dialog.showModal())
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 const talks=[
